@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proyecto CENTINELA | Ecosistema de Seguridad Ciudadana</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 250px; /* Altura ajustada para 3 en línea */
+            max-height: 288px; /* max-h-72 */
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 200px; /* Altura más baja en desktop para que encajen 3 */
+            }
+        }
+        .flow-arrow::after {
+            content: '→';
+            font-size: 2.5rem;
+            color: #F58E3D;
+            margin: 0 1rem;
+            line-height: 1;
+        }
+        .flow-item:last-child .flow-arrow::after {
+            content: '';
+        }
+        
+        /* Estilos específicos para la sección de Fases */
+        .phase-card {
+            background-color: #CCF2F5;
+            padding: 1rem; /* Reducido */
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 2px solid #6DC4CA;
+            transition: transform 0.2s;
+            height: 100%; 
+            min-height: 120px; /* Mínimo para que el texto encaje */
+        }
+        .phase-card:hover {
+            transform: translateY(-4px);
+        }
+        .phase-box-5 {
+            background-color: #FCD777;
+            border: 3px solid #F58E3D;
+            padding: 0.75rem; /* Reducido al máximo */
+            min-height: 80px; /* Más compacto */
+        }
+
+        /* Estilos para la línea de tiempo horizontal (Fases 1-4) */
+        .timeline-container {
+            position: relative;
+            padding-top: 1.5rem; /* Espacio para la línea y puntos */
+            padding-bottom: 2rem;
+            margin: 0 auto;
+            max-width: 80%; /* Contenedor más estrecho */
+        }
+        .timeline-line {
+            position: absolute;
+            top: 100px; /* **AJUSTADO**: Altura de la línea más baja */
+            left: 0;
+            right: 0;
+            height: 4px;
+            background-color: #6DC4CA;
+            z-index: 0;
+        }
+        .timeline-item-block {
+            position: relative;
+            width: 25%; /* 4 items */
+            padding: 0 0.5rem;
+            text-align: center;
+            z-index: 10;
+        }
+        .timeline-dot {
+            position: absolute;
+            top: 100px; /* **AJUSTADO**: Alinear con la nueva altura de la línea */
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 1.25rem;
+            height: 1.25rem;
+            border-radius: 9999px;
+            background-color: #FCD777;
+            border: 3px solid #F58E3D;
+            z-index: 20;
+        }
+        .timeline-content {
+            margin-top: -30px; /* **AJUSTADO**: Subir el contenido para que el punto quede debajo */
+        }
+
+        /* ************************************** */
+        /* OPTIMIZACIÓN CRÍTICA PARA IMPRESIÓN PDF */
+        /* ************************************** */
+        @media print {
+            /* Forzar la impresión de colores y sombras (aunque también depende del setting del navegador) */
+            * {
+                -webkit-print-color-adjust: exact !important;
+                color-adjust: exact !important;
+                box-shadow: none !important;
+            }
+            body {
+                margin: 0;
+                padding: 0;
+            }
+            .container {
+                padding: 0 1rem;
+            }
+            header {
+                padding-top: 1rem;
+                padding-bottom: 1rem;
+                margin-bottom: 1rem;
+            }
+            /* Reducir el margen inferior de las secciones para ahorrar espacio */
+            section {
+                margin-bottom: 1rem !important;
+                padding-top: 0.5rem !important;
+                padding-bottom: 0.5rem !important;
+            }
+            /* Asegurar que el contenido del roadmap no se desborde */
+            .timeline-container {
+                max-width: 95%; 
+                padding-bottom: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <header class="text-center pt-12 pb-8 px-4 bg-[#6DC4CA] shadow-xl">
+        <div class="max-w-6xl mx-auto">
+             <!-- ESPACIO PARA LOGO - Sustituido por Título de Empresa -->
+             <div class="mb-6 inline-block bg-white px-8 py-3 rounded-full shadow-lg" id="logo-placeholder">
+                <p class="text-3xl font-black text-[#F58E3D]">PLATAFORMA INTEGRAL</p>
+            </div>
+            <!-- TÍTULO DE ALTO IMPACTO -->
+            <h1 class="text-6xl md:text-8xl font-black text-white tracking-tighter">PROYECTO CENTINELA</h1>
+            <p class="text-2xl mt-4 text-[#222831] font-semibold">Gobernanza Geo-Referenciada y Seguridad Integral en Tiempo Real</p>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-16">
+
+        <section id="strategic-definition" class="mb-20">
+            <h2 class="text-4xl font-black text-center text-[#F58E3D] mb-4">CENTINELA: El Producto Estratégico</h2>
+            <p class="text-xl text-center max-w-4xl mx-auto mb-12 text-gray-600">CENTINELA es el núcleo tecnológico que articula la Gran Misión Cuadrantes de Paz, convirtiendo cada reporte ciudadano en inteligencia accionable y datos estructurados para la alta dirección. El sistema garantiza la medición objetiva de la mejoría en seguridad y legitima la estructura social.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center max-w-6xl mx-auto">
+                <div class="bg-white p-8 rounded-xl shadow-lg border-t-4 border-[#F58E3D]">
+                    <!-- Icono de Catalejo/Sensor -->
+                    <p class="text-6xl mb-2 text-[#6DC4CA]">🔭</p>
+                    <h3 class="text-2xl font-bold text-gray-900">Qué es</h3>
+                    <p class="mt-2 text-gray-600">Un Ecosistema Digital completo y totalmente configurable, diseñado para la gestión proactiva de Cuadrantes de Paz.</p>
+                </div>
+                 <div class="bg-white p-8 rounded-xl shadow-lg border-t-4 border-[#F58E3D]">
+                    <!-- Icono de Móvil/Tecnología -->
+                    <p class="text-6xl mb-2 text-[#6DC4CA]">📱</p>
+                    <h3 class="text-2xl font-bold text-gray-900">Cómo Funciona</h3>
+                    <p class="mt-2 text-gray-600">Geolocalización automática de la incidencia, asignación inmediato al Cuadrante y trazabilidad completa del caso mediante un flujo centralizado.</p>
+                </div>
+                 <div class="bg-white p-8 rounded-xl shadow-lg border-t-4 border-[#F58E3D]">
+                    <!-- Icono de Diamante/Check/Valor -->
+                    <p class="text-6xl mb-2 text-[#6DC4CA]">💎</p>
+                    <h3 class="text-2xl font-bold text-gray-900">Valor Estratégico</h3>
+                    <p class="mt-2 text-gray-600">Hace visible el trabajo preventivo, Genera interacción social entre los ciudadanos y los Cuadrantes de Paz y Circuitos Comunales y mide la eficiencia del Sistema de Seguridad Nacional con datos en tiempo real.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="scope" class="mb-20">
+             <h2 class="text-4xl font-black text-center text-[#F58E3D] mb-4">Componentes Clave y Alcance</h2>
+             <p class="text-lg text-center max-w-3xl mx-auto mb-12 text-gray-600">El proyecto está diseñado para conectar al Ciudadano (sensor), al Ejecutor (respuesta) y a la Plataforma Central (gestión estratégica).</p>
+            <div class="flex flex-col md:flex-row justify-center items-center flex-wrap">
+                <div class="flow-item text-center m-4 w-48">
+                    <div class="bg-[#CCF2F5] rounded-lg p-6 shadow-xl border border-[#6DC4CA]">
+                        <p class="text-5xl mb-2 text-[#F58E3D]">👤</p>
+                        <h3 class="text-xl font-bold text-[#222831]">Ciudadano</h3>
+                        <p class="text-sm text-gray-700">Reporte, Evidencia, Mensajería Segmentada.</p>
+                    </div>
+                </div>
+                <div class="flow-arrow hidden md:block"></div>
+                <div class="text-5xl text-[#F58E3D] md:hidden my-4">↓</div>
+                <div class="flow-item text-center m-4 w-48">
+                    <div class="bg-[#CCF2F5] rounded-lg p-6 shadow-xl border border-[#6DC4CA]">
+                        <p class="text-5xl mb-2 text-[#F58E3D]">🛠️</p>
+                        <h3 class="text-xl font-bold text-[#222831]">Operadores</h3>
+                        <p class="text-sm text-gray-700">Flujo de trabajo, Autonomía GIS, Módulos BI.</p>
+                    </div>
+                </div>
+                <div class="flow-arrow hidden md:block"></div>
+                 <div class="text-5xl text-[#F58E3D] md:hidden my-4">↓</div>
+                <div class="flow-item text-center m-4 w-48">
+                     <div class="bg-[#CCF2F5] rounded-lg p-6 shadow-xl border border-[#6DC4CA]">
+                        <p class="text-5xl mb-2 text-[#F58E3D]">🚨</p>
+                        <h3 class="text-xl font-bold text-[#222831]">Ejecutores</h3>
+                        <p class="text-sm text-gray-700">Respuesta, Estatus de Casos, Reporte de Actividades Preventivas.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <section id="data-governance" class="mb-20">
+            <h2 class="text-4xl font-black text-center text-[#F58E3D] mb-4">Inteligencia y Gestión (StarGIS & StarBI)</h2>
+            <p class="text-lg text-center max-w-3xl mx-auto mb-12 text-gray-600">CENTINELA permite medir el desempeño y planificar el despliegue de recursos de seguridad desde la Sala Situacional.</p>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
+                
+                <!-- Gráfico 1: Estado de Incidencias (Doughnut) -->
+                <div class="bg-white p-4 rounded-xl shadow-lg border border-gray-200">
+                    <h3 class="text-lg font-bold text-center mb-2 text-[#6DC4CA]">Estado de Incidencias</h3>
+                    <div class="chart-container max-h-72">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                    <p class="text-center text-sm mt-2 text-gray-600">Tasa de resolución por estado.</p>
+                </div>
+                 
+                 <!-- Gráfico 2: Incidencias por Categoría (Barra) -->
+                <div class="bg-white p-4 rounded-xl shadow-lg border border-gray-200">
+                    <h3 class="text-lg font-bold text-center mb-2 text-[#6DC4CA]">Incidencias por Categoría</h3>
+                    <div class="chart-container max-h-72">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                     <p class="text-center text-sm mt-2 text-gray-600">Tipos de reportes más comunes.</p>
+                </div>
+                
+                <!-- Gráfico 3: Evolución del Tiempo de Respuesta (Línea) -->
+                 <div class="bg-white p-4 rounded-xl shadow-lg border border-gray-200">
+                    <h3 class="text-lg font-bold text-center mb-2 text-[#6DC4CA]">Tiempo de Respuesta</h3>
+                     <div class="chart-container max-h-72">
+                        <canvas id="responseChart"></canvas>
+                    </div>
+                     <p class="text-center text-sm mt-2 text-gray-600">Reducción del tiempo promedio de respuesta (TpR).</p>
+                </div>
+                
+            </div>
+        </section>
+
+        <section id="roadmap" class="mb-20">
+            <h2 class="text-4xl font-black text-center text-[#F58E3D] mb-4">Fases de Ejecución: 6 Meses de Desarrollo</h2>
+            <p class="text-lg text-center max-w-3xl mx-auto mb-12 text-gray-600">Un plan ágil (SCRUM) garantiza la entrega de valor en 6 Sprints de 4 semanas. La Sala Situacional se ejecuta en paralelo.</p>
+            
+            <!-- Fases 1-4: Línea de Tiempo Horizontal (Modificada) -->
+            <div class="timeline-container hidden md:block">
+                <div class="timeline-line"></div>
+                <div class="flex justify-between relative">
+                    
+                    <!-- Fase 1 -->
+                    <div class="timeline-item-block">
+                        <div class="phase-card timeline-content">
+                            <p class="text-xl font-black text-[#222831]">Fase 1</p>
+                            <p class="text-sm font-semibold text-[#F58E3D]">Arquitectura GIS</p>
+                            <p class="text-xs text-gray-600 mt-1">Base Sólida y Conexión de Mapas.</p>
+                        </div>
+                        <div class="timeline-dot"></div>
+                        <div class="bg-[#6DC4CA] text-white text-xs font-bold py-1 px-2 rounded-full mt-2 inline-block">Semanas 1-4</div>
+                    </div>
+                    
+                    <!-- Fase 2 -->
+                    <div class="timeline-item-block">
+                        <div class="phase-card timeline-content">
+                            <p class="text-xl font-black text-[#222831]">Fase 2</p>
+                            <p class="text-sm font-semibold text-[#F58E3D]">App Ciudadana</p>
+                            <p class="text-xs text-gray-600 mt-1">Movilidad, Reportes y Mensajería Social.</p>
+                        </div>
+                        <div class="timeline-dot"></div>
+                        <div class="bg-[#6DC4CA] text-white text-xs font-bold py-1 px-2 rounded-full mt-2 inline-block">Semanas 5-12</div>
+                    </div>
+
+                    <!-- Fase 3 -->
+                    <div class="timeline-item-block">
+                        <div class="phase-card timeline-content">
+                            <p class="text-xl font-black text-[#222831]">Fase 3</p>
+                            <p class="text-sm font-semibold text-[#F58E3D]">Plataforma Central</p>
+                            <p class="text-xs text-gray-600 mt-1">Flujo de Trabajo y Autonomía GIS.</p>
+                        </div>
+                        <div class="timeline-dot"></div>
+                        <div class="bg-[#6DC4CA] text-white text-xs font-bold py-1 px-2 rounded-full mt-2 inline-block">Semanas 13-20</div>
+                    </div>
+
+                    <!-- Fase 4 -->
+                    <div class="timeline-item-block">
+                        <div class="phase-card timeline-content">
+                            <p class="text-xl font-black text-[#222831]">Fase 4</p>
+                            <p class="text-sm font-semibold text-[#F58E3D]">Estabilización</p>
+                            <p class="text-xs text-gray-600 mt-1">Pruebas de Calidad y Despliegue Final.</p>
+                        </div>
+                        <div class="timeline-dot"></div>
+                        <div class="bg-[#6DC4CA] text-white text-xs font-bold py-1 px-2 rounded-full mt-2 inline-block">Semanas 21-24</div>
+                    </div>
+                    
+                </div>
+            </div>
+            
+            <!-- Fase 5 (Ejecución Física) - Bloque Centralizado y Compacto -->
+            <div class="flex justify-center max-w-full mt-12">
+                 <div class="phase-card phase-box-5 w-full md:w-1/2 lg:w-1/3 text-center">
+                    <p class="text-xl font-black text-[#222831]">Fase 5: Sala Situacional</p>
+                    <p class="text-xs text-gray-700 mt-1">Implementación física y tecnológica del centro de mando para el análisis ejecutivo de la información.</p>
+                    <div class="bg-[#F58E3D] text-white text-xs font-bold py-1 px-4 rounded-full mt-3 inline-block">Mes 1 (Ejecución Física en Paralelo)</div>
+                </div>
+            </div>
+
+            <!-- Fases en Móvil (Mantener diseño vertical simple para small screens) -->
+             <div class="grid grid-cols-1 gap-4 max-w-xs mx-auto mt-6 md:hidden">
+                <div class="phase-card">
+                    <p class="text-xl font-black text-[#222831]">Fase 1</p><p class="text-sm font-semibold text-[#F58E3D]">Arquitectura GIS</p><p class="text-xs text-gray-600 mt-2">Base Sólida y Conexión de Mapas.</p><div class="bg-[#6DC4CA] text-white text-xs font-bold py-1 px-2 rounded-full mt-3 inline-block">Semanas 1-4</div>
+                </div>
+                <div class="phase-card">
+                    <p class="text-xl font-black text-[#222831]">Fase 2</p><p class="text-sm font-semibold text-[#F58E3D]">App Ciudadana</p><p class="text-xs text-gray-600 mt-2">Movilidad, Reportes y Mensajería Social.</p><div class="bg-[#6DC4CA] text-white text-xs font-bold py-1 px-2 rounded-full mt-3 inline-block">Semanas 5-12</div>
+                </div>
+                <div class="phase-card">
+                    <p class="text-xl font-black text-[#222831]">Fase 3</p><p class="text-sm font-semibold text-[#F58E3D]">Plataforma Central</p><p class="text-xs text-gray-600 mt-2">Flujo de Trabajo y Autonomía GIS.</p><div class="bg-[#6DC4CA] text-white text-xs font-bold py-1 px-2 rounded-full mt-3 inline-block">Semanas 13-20</div>
+                </div>
+                <div class="phase-card">
+                    <p class="text-xl font-black text-[#222831]">Fase 4</p><p class="text-sm font-semibold text-[#F58E3D]">Estabilización</p><p class="text-xs text-gray-600 mt-2">Pruebas de Calidad y Despliegue Final.</p><div class="bg-[#6DC4CA] text-white text-xs font-bold py-1 px-2 rounded-full mt-3 inline-block">Semanas 21-24</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="kpis" class="mb-20">
+             <h2 class="text-4xl font-black text-center text-[#F58E3D] mb-4">Midiendo el Éxito (KPIs de Impacto)</h2>
+             <p class="text-lg text-center max-w-3xl mx-auto mb-12 text-gray-600">El éxito se mide en la eficiencia operativa, la transparencia y la legitimación de la estructura de Cuadrantes de Paz.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="text-center bg-white p-6 rounded-lg shadow-md border-b-4 border-[#6DC4CA]">
+                    <p class="text-5xl mb-2 text-[#F58E3D]">👥</p>
+                    <h4 class="text-xl font-semibold text-gray-900">Tasa de Adopción</h4>
+                    <p class="text-gray-600 mt-2">Participación activa y uso de la Mensajería Social por parte de la comunidad.</p>
+                </div>
+                <div class="text-center bg-white p-6 rounded-lg shadow-md border-b-4 border-[#6DC4CA]">
+                    <p class="text-5xl mb-2 text-[#F58E3D]">⏱️</p>
+                    <h4 class="text-xl font-semibold text-gray-900">Tiempo de Respuesta</h4>
+                    <p class="text-gray-600 mt-2">Reducción del tiempo entre la denuncia y el inicio de la acción operativa.</p>
+                </div>
+                <div class="text-center bg-white p-6 rounded-lg shadow-md border-b-4 border-[#6DC4CA]">
+                    <p class="text-5xl mb-2 text-[#F58E3D]">✅</p>
+                    <h4 class="text-xl font-semibold text-gray-900">Actividad Proactiva</h4>
+                    <p class="text-gray-600 mt-2">Cuantificación del trabajo preventivo invisible realizado por el Jefe de Cuadrante.</p>
+                </div>
+                 <div class="text-center bg-white p-6 rounded-lg shadow-md border-b-4 border-[#6DC4CA]">
+                    <p class="text-5xl mb-2 text-[#F58E3D]">📈</p>
+                    <h4 class="text-xl font-semibold text-gray-900">Integridad GIS</h4>
+                    <p class="text-gray-600 mt-2">Autonomía para gestionar y modificar las áreas geográficas (poligonales) al instante.</p>
+                </div>
+            </div>
+        </section>
+        
+        <section id="conclusion" class="bg-[#FCD777] p-8 rounded-xl shadow-2xl">
+            <h2 class="text-4xl font-black text-center text-[#222831] mb-4">Conclusión Estratégica</h2>
+            <p class="text-xl text-center max-w-4xl mx-auto text-gray-800">CENTINELA es más que un sistema de incidencias; es el puente tecnológico que garantiza la articulación efectiva entre el Poder Popular y el Sistema de Seguridad Nacional. Al proporcionar datos precisos en tiempo real, autonomía de gestión GIS y la visibilidad del trabajo preventivo, aseguramos la gobernanza basada en la evidencia y consolidamos la confianza ciudadana, impulsando la mejoría medible de la seguridad en el territorio nacional.</p>
+        </section>
+
+    </main>
+
+    <footer class="bg-[#6DC4CA] mt-20 py-8 text-center">
+        <p class="text-[#222831]">CENTINELA: Hacia una gestión de seguridad ciudadana inteligente, proactiva y transparente.</p>
+        <p class="text-sm text-[#F58E3D] mt-2 font-semibold">&copy; 2025.</p>
+    </footer>
+
+    <script>
+        const centinelaPalette = {
+            primary: '#F58E3D',
+            secondary: '#6DC4CA',
+            highlight: '#FCD777',
+            light: '#CCF2F5',
+            dark: '#222831',
+            cardBg: '#FFFFFF',
+            darkText: '#222831', 
+            error: '#AE2012'
+        };
+
+        Chart.defaults.color = centinelaPalette.darkText;
+
+        function wrapLabels(labels, maxLength) {
+            return labels.map(label => {
+                if (label.length <= maxLength) {
+                    return label;
+                }
+                const words = label.split(' ');
+                const lines = [];
+                let currentLine = '';
+                words.forEach(word => {
+                    if ((currentLine + ' ' + word).trim().length > maxLength) {
+                        lines.push(currentLine.trim());
+                        currentLine = word;
+                    } else {
+                        currentLine = (currentLine + ' ' + word).trim();
+                    }
+                });
+                if (currentLine) {
+                    lines.push(currentLine.trim());
+                }
+                return lines;
+            });
+        }
+        
+        const tooltipTitleCallback = (tooltipItems) => {
+            const item = tooltipItems[0];
+            let label = item.chart.data.labels[item.dataIndex];
+            if (Array.isArray(label)) {
+                return label.join(' ');
+            }
+            return label;
+        };
+        
+        const commonChartOptions = {
+            maintainAspectRatio: false,
+            responsive: true,
+            plugins: {
+                legend: {
+                    labels: {
+                        color: centinelaPalette.darkText,
+                        font: {
+                            size: 14
+                        }
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        title: tooltipTitleCallback
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    ticks: { color: centinelaPalette.darkText },
+                    grid: { color: centinelaPalette.secondary + '40' }
+                },
+                x: {
+                    ticks: { color: centinelaPalette.darkText },
+                    grid: { color: 'transparent' }
+                }
+            }
+        };
+
+        const statusChartCtx = document.getElementById('statusChart');
+        if (statusChartCtx) {
+            new Chart(statusChartCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Cerrado', 'En Proceso', 'Abierto'],
+                    datasets: [{
+                        label: 'Estado de Incidencias',
+                        data: [65, 25, 10],
+                        backgroundColor: [
+                            centinelaPalette.secondary,
+                            centinelaPalette.highlight,
+                            centinelaPalette.error,
+                        ],
+                        borderColor: centinelaPalette.cardBg,
+                        borderWidth: 4
+                    }]
+                },
+                options: {
+                    ...commonChartOptions,
+                    scales: {
+                        y: { display: false },
+                        x: { display: false }
+                    },
+                    plugins: {
+                        ...commonChartOptions.plugins,
+                        legend: { position: 'bottom' } 
+                    }
+                }
+            });
+        }
+        
+        const categoryChartCtx = document.getElementById('categoryChart');
+        if (categoryChartCtx) {
+            const categoryLabels = ['Seguridad Ciudadana', 'Tránsito Terrestre', 'Servicios Públicos', 'Salud', 'Gestión de Riesgo'];
+            new Chart(categoryChartCtx, {
+                type: 'bar',
+                data: {
+                    labels: wrapLabels(categoryLabels, 16),
+                    datasets: [{
+                        label: 'Número de Incidencias',
+                        data: [120, 85, 70, 45, 30],
+                        backgroundColor: centinelaPalette.primary,
+                        borderColor: centinelaPalette.primary,
+                        borderWidth: 2,
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    ...commonChartOptions,
+                    plugins: {
+                       ...commonChartOptions.plugins,
+                       legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        const responseChartCtx = document.getElementById('responseChart');
+        if (responseChartCtx) {
+            new Chart(responseChartCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio'],
+                    datasets: [{
+                        label: 'Tiempo Promedio de Respuesta (Minutos)',
+                        data: [25, 22, 18, 15, 12, 10],
+                        fill: true,
+                        backgroundColor: centinelaPalette.primary + '40',
+                        borderColor: centinelaPalette.primary,
+                        tension: 0.3
+                    }]
+                },
+                options: commonChartOptions
+            });
+        }
+    </script>
+</body>
+</html>
